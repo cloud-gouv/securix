@@ -1,0 +1,361 @@
+# SPDX-FileCopyrightText: 2026 Ryan Lahfa <ryan.lahfa.ext@numerique.gouv.fr>
+#
+# SPDX-License-Identifier: MIT
+
+name: "Auto-label: status"
+
+on:
+  # pull_request_target runs the base-branch workflow with a write token so it
+  # can label PRs. No checkout, no event data in steps, SHA-pinned action,
+  # same-repo PRs only.
+  pull_request_target: # zizmor: ignore[dangerous-triggers] - no checkout, no event data in steps, pinned action, same-repo PRs
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+  # workflow_run relabels the PR once CI completes. It never checks out or runs
+  # the triggering run; it only reads CI/review state and manages labels.
+  workflow_run: # zizmor: ignore[dangerous-triggers] - no checkout, no event data in steps, pinned action, same-repo PRs
+    workflows:
+      - '[Sécurix] Test suite'
+      - '[Sécurix] Formatting check'
+      - '[Sécurix] REUSE Licensing conformance'
+      - '[Sécurix] Security linting on GHA'
+      - '[Sécurix] Test the docs'
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: auto-label-status-${{ github.event.pull_request.number || github.event.workflow_run.head_branch || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  label:
+    if: github.repository == 'cloud-gouv/securix'
+    permissions:
+      actions: read
+      issues: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@d746ffe35508b1917358783b479e04febd2b8f71 # v9.0.0
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const sameRepo = `${owner}/${repo}`;
+
+            const STATUS = {
+              maintainers: 'status: awaiting-maintainers',
+              author: 'status: awaiting-author',
+              ci: 'status: awaiting-ci',
+              ready: 'status: ready-to-merge',
+              blocked: 'status: blocked',
+            };
+            const MAINTAINERS = ['OWNER', 'MEMBER'];
+            // CI workflows that are required for status: ready-to-merge.
+            const CI_WORKFLOWS = [
+              '[Sécurix] Test suite',
+              '[Sécurix] Formatting check',
+              '[Sécurix] REUSE Licensing conformance',
+              '[Sécurix] Security linting on GHA',
+              '[Sécurix] Test the docs',
+            ];
+
+            /** @typedef {'success' | 'failure' | 'pending'} CiOutcome */
+
+            /**
+             * @param {Set<string>} current labels currently on the PR
+             * @param {Record<string, boolean>} desired wanted label state
+             * @returns {{ add: string[], remove: string[] }}
+             */
+            function labelDiff(current, desired) {
+              const add = [];
+              const remove = [];
+              for (const [name, want] of Object.entries(desired)) {
+                if (want && !current.has(name)) add.push(name);
+                else if (!want && current.has(name)) remove.push(name);
+              }
+              return { add, remove };
+            }
+
+            /**
+             * Merge the latest pull_request run of every required workflow on a
+             * commit into one verdict.
+             *
+             * @param {Map<string, {status: string, conclusion: string | null}>} latest
+             * @returns {CiOutcome}
+             */
+            function ciVerdict(latest) {
+              let pending = false;
+              let failed = false;
+              for (const name of CI_WORKFLOWS) {
+                const run = latest.get(name);
+                if (!run || run.status !== 'completed') {
+                  pending = true;
+                } else if (run.conclusion !== 'success') {
+                  failed = true;
+                }
+              }
+              if (failed) return 'failure';
+              if (pending) return 'pending';
+              return 'success';
+            }
+
+            /**
+             * Labels wanted once a required workflow run completed.
+             *
+             * @param {Set<string>} current labels currently on the PR
+             * @param {string | null} conclusion conclusion of the finished run
+             * @param {CiOutcome | null} overall CI verdict, null unless needed
+             * @param {string | null} reviewState latest maintainer review state
+             * @returns {Record<string, boolean> | null} null: leave labels alone
+             */
+            function desiredAfterWorkflowRun(current, conclusion, ci, reviewState) {
+              if (current.has(STATUS.blocked)) return null;
+              if (conclusion === 'failure' || conclusion === 'timed_out') {
+                return {
+                  [STATUS.ready]: false,
+                  [STATUS.maintainers]: false,
+                  [STATUS.ci]: true,
+                };
+              }
+              if (conclusion !== 'success') return null;
+              if (ci === 'pending') return null;
+              if (ci === 'failure') {
+                return {
+                  [STATUS.ready]: false,
+                  [STATUS.maintainers]: false,
+                  [STATUS.ci]: true,
+                };
+              }
+              if (ci !== 'success') return null;
+              if (reviewState === 'APPROVED') {
+                return {
+                  [STATUS.ready]: true,
+                  [STATUS.maintainers]: false,
+                  [STATUS.author]: false,
+                  [STATUS.ci]: false,
+                };
+              }
+              if (reviewState === 'CHANGES_REQUESTED') {
+                return {
+                  [STATUS.ready]: false,
+                  [STATUS.maintainers]: false,
+                  [STATUS.ci]: false,
+                  [STATUS.author]: true,
+                };
+              }
+              if (!current.has(STATUS.author)) {
+                return {
+                  [STATUS.ready]: false,
+                  [STATUS.ci]: false,
+                  [STATUS.maintainers]: true,
+                };
+              }
+              return null;
+            }
+
+            /**
+             * Labels wanted when the PR is opened, reopened, pushed or marked
+             * ready for review, e.g. back to maintainers, since prior approval and
+             * CI labels are stale. A manual block only drops those stale labels.
+             *
+             * @param {Set<string>} current labels currently on the PR
+             * @returns {Record<string, boolean>}
+             */
+            function desiredAfterPush(current) {
+              if (current.has(STATUS.blocked)) {
+                return {
+                  [STATUS.author]: false,
+                  [STATUS.ci]: false,
+                  [STATUS.ready]: false,
+                };
+              }
+              return {
+                [STATUS.author]: false,
+                [STATUS.ci]: false,
+                [STATUS.ready]: false,
+                [STATUS.maintainers]: true,
+              };
+            }
+
+            /**
+             * Labels wanted after a maintainer review or review comment.
+             *
+             * @param {Set<string>} current labels currently on the PR
+             * @param {'approved' | 'changes_requested' | 'commented' | 'dismissed'} state review state, 'commented' for review comments
+             * @param {CiOutcome | null} ci overall CI verdict, null unless needed
+             * @returns {Record<string, boolean> | null} null: leave labels alone
+             */
+            function desiredAfterReview(current, state, ci) {
+              if (current.has(STATUS.blocked)) return null;
+              if (state === 'changes_requested' || (state === 'commented' && current.has(STATUS.maintainers))) {
+                return {
+                  [STATUS.maintainers]: false,
+                  [STATUS.ready]: false,
+                  [STATUS.ci]: false,
+                  [STATUS.author]: true,
+                };
+              }
+              if (state === 'approved') {
+                if (ci === 'success') {
+                  return {
+                    [STATUS.ready]: true,
+                    [STATUS.maintainers]: false,
+                    [STATUS.author]: false,
+                    [STATUS.ci]: false,
+                  };
+                }
+                if (ci === 'failure') {
+                  return {
+                    [STATUS.ready]: false,
+                    [STATUS.maintainers]: false,
+                    [STATUS.author]: false,
+                    [STATUS.ci]: true,
+                  };
+                }
+                return {
+                  [STATUS.ready]: false,
+                  [STATUS.author]: false,
+                  [STATUS.maintainers]: true,
+                };
+              }
+              return null;
+            }
+
+            /**
+             * @param {number} issue_number
+             * @returns {Promise<Set<string>>} labels currently on the PR
+             */
+            async function currentLabels(issue_number) {
+              const { data } = await github.rest.issues.get({ owner, repo, issue_number });
+              return new Set(data.labels.map(l => l.name));
+            }
+
+            /**
+             * @param {number} issue_number
+             * @param {{ add: string[], remove: string[] }} diff
+             */
+            async function applyLabelDiff(issue_number, { add, remove }) {
+              for (const name of remove) {
+                try {
+                  await github.rest.issues.removeLabel({ owner, repo, issue_number, name });
+                } catch (e) {
+                  if (e.status !== 404) throw e;
+                }
+              }
+              if (add.length > 0) {
+                await github.rest.issues.addLabels({ owner, repo, issue_number, labels: add });
+              }
+            }
+
+            /**
+             * @param {string} SHA commit to inspect
+             * @returns {Promise<CiOutcome>}
+             */
+            async function ciOutcome(sha) {
+              const { data } = await github.rest.actions.listWorkflowRunsForRepo({
+                owner, repo, head_sha: sha, per_page: 100,
+              });
+              const latest = new Map();
+              for (const run of data.workflow_runs) {
+                if (run.event !== 'pull_request') continue;
+                const prev = latest.get(run.name);
+                if (!prev || run.run_number > prev.run_number) latest.set(run.name, run);
+              }
+              return ciVerdict(latest);
+            }
+
+            /**
+             * @param {number} issue_number
+             * @returns {Promise<string | null>} state of the latest maintainer review
+             */
+            async function latestMaintainerReviewState(issue_number) {
+              const { data } = await github.rest.pulls.listReviews({
+                owner, repo, pull_number: issue_number, per_page: 100,
+              });
+              const states = ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'];
+              const reviews = data
+                .filter(r => MAINTAINERS.includes(r.author_association))
+                .filter(r => r.user?.type !== 'Bot')
+                .filter(r => states.includes(r.state))
+                .sort((a, b) => new Date(a.submitted_at) - new Date(b.submitted_at));
+              return reviews.pop()?.state ?? null;
+            }
+
+            const event = context.eventName;
+
+            if (event === 'workflow_run') {
+              const run = context.payload.workflow_run;
+              if (!run || run.event !== 'pull_request') return;
+              if (run.head_repository?.full_name !== sameRepo) return;
+              let pr = run.pull_requests?.[0];
+              if (!pr) {
+                const { data } = await github.rest.pulls.list({
+                  owner, repo, head: `${owner}:${run.head_branch}`, state: 'open', per_page: 1,
+                });
+                pr = data[0];
+              }
+              if (!pr || pr.head?.repo?.full_name !== sameRepo) return;
+
+              const issue_number = pr.number;
+              const current = await currentLabels(issue_number);
+              if (current.has(STATUS.blocked)) return;
+
+              let ci = null;
+              let reviewState = null;
+              if (run.conclusion === 'success') {
+                [ci, reviewState] = await Promise.all([
+                  ciOutcome(pr.head.sha),
+                  latestMaintainerReviewState(issue_number),
+                ]);
+              }
+              const desired = desiredAfterWorkflowRun(current, run.conclusion, ci, reviewState);
+              if (desired) await applyLabelDiff(issue_number, labelDiff(current, desired));
+              return;
+            }
+
+            const pr = context.payload.pull_request;
+            if (!pr) return;
+            if (pr.head?.repo?.full_name !== sameRepo) return;
+
+            const issue_number = pr.number;
+
+            if (event === 'pull_request_target') {
+              const current = await currentLabels(issue_number);
+              await applyLabelDiff(issue_number, labelDiff(current, desiredAfterPush(current)));
+              return;
+            }
+
+            if (event === 'pull_request_review' || event === 'pull_request_review_comment') {
+              let state;
+              let authorAssociation;
+              let user;
+              if (event === 'pull_request_review') {
+                const review = context.payload.review;
+                if (!review) return;
+                state = String(review.state).toLowerCase();
+                authorAssociation = review.author_association;
+                user = review.user;
+              } else {
+                const comment = context.payload.comment;
+                if (!comment) return;
+                state = 'commented';
+                authorAssociation = comment.author_association;
+                user = comment.user;
+              }
+              if (!MAINTAINERS.includes(authorAssociation)) return;
+              if (user?.type === 'Bot') return;
+
+              const current = await currentLabels(issue_number);
+
+              let ci = null;
+              if (state === 'approved' && !current.has(STATUS.blocked)) {
+                ci = await ciOutcome(pr.head.sha);
+              }
+              const desired = desiredAfterReview(current, state, ci);
+              if (desired) await applyLabelDiff(issue_number, labelDiff(current, desired));
+            }
