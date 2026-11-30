@@ -1,0 +1,8 @@
+// SPDX-FileCopyrightText: 2026 Xavier Maso <xavier.maso.ext@numerique.gouv.fr>
+//
+// SPDX-License-Identifier: MIT
+= generate-csr-piv(8)
+
+== NAME
+
+generate-csr-piv - Generate a certificate signing request from a PKCS11 key stored in a Yubikey, and upload it to an inventory managed by our administration team.

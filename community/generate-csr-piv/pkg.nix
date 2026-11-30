@@ -3,6 +3,7 @@
 #
 # SPDX-License-Identifier: MIT
 {
+  lib,
   pkgs,
   algorithm,
   grist,
@@ -10,7 +11,7 @@
   user,
   ...
 }:
-pkgs.writeShellApplication {
+(pkgs.writeShellApplication {
   name = "generate-csr-piv";
 
   runtimeInputs = [
@@ -157,4 +158,16 @@ pkgs.writeShellApplication {
 
     rm -f "$out"
   '';
-}
+}).overrideAttrs
+  (oldAttrs: {
+    src = ./.;
+
+    buildCommand = oldAttrs.buildCommand + ''
+      mkdir -p $out/share/man/man8
+
+      ${lib.getExe pkgs.asciidoctor} --destination-dir=. --doctype=manpage --backend=manpage $src/man.adoc
+      gzip *.8
+
+      mv *.8.gz $out/share/man/man8
+    '';
+  })
