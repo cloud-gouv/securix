@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 {
-  services.journald.extraConfig = ''
-    SystemMaxUse=5G
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "5G";
+  };
 }
