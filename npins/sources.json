@@ -1,17 +1,20 @@
 {
   "pins": {
     "agenix": {
-      "type": "Git",
+      "type": "GitRelease",
       "repository": {
         "type": "GitHub",
         "owner": "ryantm",
         "repo": "agenix"
       },
-      "branch": "main",
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
       "submodules": false,
-      "revision": "fcdea223397448d35d9b31f798479227e80183f6",
-      "url": "https://github.com/ryantm/agenix/archive/fcdea223397448d35d9b31f798479227e80183f6.tar.gz",
-      "hash": "sha256-wyT7Pl6tMFbFrs8Lk/TlEs81N6L+VSybPfiIgzU8lbQ="
+      "version": "0.18.0",
+      "revision": "9353cb29366a8535ac9483065284785fd48012a2",
+      "url": "https://api.github.com/repos/ryantm/agenix/tarball/refs/tags/0.18.0",
+      "hash": "sha256-/FjF9A8HVLVftjdmz1MPA2G0wSYWRaC628NTAsCqeyI="
     },
     "disko": {
       "type": "Git",
