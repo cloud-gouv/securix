@@ -58,6 +58,7 @@
     "nixpkgs": {
       "type": "Channel",
       "name": "nixos-26.05",
+      "artifact": "nixexprs.tar.xz",
       "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.1947.a0374025a863/nixexprs.tar.xz",
       "hash": "sha256-PoRRDfm1khYEJCk5KyX4Snud03VzRcmxKil5n6drTI0="
     },
@@ -75,5 +76,5 @@
       "hash": "sha256-K6x/DA3Y3SSIUYfGeDO0VUdIkT5szKXfK3J5Zlg/V7E="
     }
   },
-  "version": 7
+  "version": 8
 }
