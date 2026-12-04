@@ -38,9 +38,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "9364dc02281ce2d37a1f55b6e51f7c0f65a75f17",
-      "url": "https://github.com/cachix/git-hooks.nix/archive/9364dc02281ce2d37a1f55b6e51f7c0f65a75f17.tar.gz",
-      "hash": "sha256-R10v2hoJRLq8jcL4syVFag7nIGE7m13qO48wRIukWNg="
+      "revision": "26f3f17f0d64137a569aa30ad953a59ab6662be2",
+      "url": "https://github.com/cachix/git-hooks.nix/archive/26f3f17f0d64137a569aa30ad953a59ab6662be2.tar.gz",
+      "hash": "sha256-ddfB/7u6gJk6VjxNOZit/MZssPhnFzC8BI5lfp6TuIk="
     },
     "lanzaboote": {
       "type": "GitRelease",
