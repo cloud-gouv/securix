@@ -154,7 +154,7 @@ in
         DisplayBookmarksToolbar = "always";
         DisableProfileImport = true;
         NoDefaultBookmarks = true;
-        NewTabPage = false;
+        NewTabPage = lib.mkIf (!lib.elem "allow-newtab-overrides" cfg.lockFlags) false;
 
         # Don't save password on Firefox to avoid data losses
         PasswordManagerEnabled = false;
