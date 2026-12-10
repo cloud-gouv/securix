@@ -39,6 +39,7 @@ in
       tigervnc
       # Some good terminals.
       alacritty
+      ghostty
       # Uncomment when NixOS 25.05 is used.
       # ghostty
       kitty

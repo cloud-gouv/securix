@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   inherit (lib)
     mkIf
@@ -56,5 +56,22 @@ in
       [Wallet]
       Enabled=${if cfg.kde.kwallet.enable then "true" else "false"}
     '';
+
+    programs.niri.enable = true;
+    programs.sway.enable = true;
+
+    # dux
+    programs.dux-shell.enable = true;
+    programs.dux-search.enable = true;
+    programs.dux-calendar.enable = true;
+    programs.dux-files.enable = true;
+
+    # noctalia
+    programs.noctalia = {
+      enable = true;
+      recommendedServices.enable = true;
+    };
+
+    services.displayManager.defaultSession = "plasma";
   };
 }
