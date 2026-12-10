@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2025 Ryan Lahfa <ryan.lahfa.ext@numerique.gouv.fr>
 # SPDX-FileContributor: Elias Coppens <elias.coppens@numerique.gouv.fr>
 # SPDX-FileContributor: Lucas Desgouilles <lucas.desgouilles@numerique.gouv.fr>
+# SPDX-FileContributor: 2026 Titouan Heyrendt <titouan.heyrendt@hebeko.fr>
 #
 # SPDX-License-Identifier: MIT
 
@@ -427,7 +428,12 @@ let
       # the substitution was not made because the narinfo entry has a TTL of 30 days and is not invalidated. 
       # (https://git.lix.systems/lix-project/lix/issues/1268 and https://git.lix.systems/lix-project/lix/issues/1269)
 
+      BUILT=$(git -C "${self.machine.infraRepositoryPath}" rev-parse HEAD)
       nixos-rebuild "$1" --file "$FILE" --attr terminals."$TERMINAL".system --option narinfo-cache-positive-ttl 0
+
+      if [ "$BRANCH" == "${config.securix.auto-updates.branch}" ] && { [ "$1" = boot ] || [ "$1" = switch ]; }; then
+        git -C "${self.machine.infraRepositoryPath}" update-ref refs/securix/built "$BUILT"
+      fi
     '';
   };
 in
