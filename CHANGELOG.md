@@ -30,3 +30,7 @@ SPDX-License-Identifier: MIT
   network, unready TPM2). The start rate limit is disabled and failures are
   retried with an exponential backoff capped at 4 hours, so an automatic
   upgrade always eventually runs.
+- `system-infrastructure-sync` retries a commit whose rebuild failed instead
+  of reporting "Up-to-date" until the next commit. The last built commit is
+  recorded in `refs/securix/built`, by the service and by `upgrade boot` or
+  `upgrade switch`.
