@@ -121,9 +121,11 @@ in
           REMOTE=$(git rev-parse "$UPSTREAM")
           BASE=$(git merge-base @ "$UPSTREAM")
 
-          if [ $LOCAL = $REMOTE ]; then
+          if [ $LOCAL = $REMOTE ] && [ "$(git rev-parse -q --verify refs/securix/built)" = "$LOCAL" ]; then
               echo "Up-to-date. Skipping."
               exit 0
+          elif [ $LOCAL = $REMOTE ]; then
+              echo "The last build of $LOCAL did not complete, retrying."
           elif [ $LOCAL = $BASE ]; then
               _notify_current_user "[Sécurix] Mises à jour" "Une mise à jour est disponible du système et sera téléchargé."
           elif [ $REMOTE = $BASE ]; then
@@ -152,6 +154,7 @@ in
         # (https://git.lix.systems/lix-project/lix/issues/1268 and https://git.lix.systems/lix-project/lix/issues/1269)
 
         nixos-rebuild boot --attr terminals."${config.securix.self.machine.identifier}".system --option narinfo-cache-positive-ttl 0
+        git update-ref refs/securix/built HEAD
         nix-env -p /nix/var/nix/profiles/system --delete-generations +${toString cfg.maxGenerationsToKeep}
         nix-store --gc --max-freed 10G
 

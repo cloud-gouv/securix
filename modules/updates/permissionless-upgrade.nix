@@ -428,6 +428,10 @@ let
       # (https://git.lix.systems/lix-project/lix/issues/1268 and https://git.lix.systems/lix-project/lix/issues/1269)
 
       nixos-rebuild "$1" --file "$FILE" --attr terminals."$TERMINAL".system --option narinfo-cache-positive-ttl 0
+
+      if [ "$BRANCH" == "${config.securix.auto-updates.branch}" ] && { [ "$1" = boot ] || [ "$1" = switch ]; }; then
+        git -C "${self.machine.infraRepositoryPath}" update-ref refs/securix/built HEAD
+      fi
     '';
   };
 in
