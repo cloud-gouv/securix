@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2025 Ryan Lahfa <ryan.lahfa.ext@numerique.gouv.fr>
+# SPDX-FileContributor: 2026 Titouan Heyrendt <titouan.heyrendt@hebeko.fr>
 #
 # SPDX-License-Identifier: MIT
 
@@ -121,11 +122,15 @@ in
           REMOTE=$(git rev-parse "$UPSTREAM")
           BASE=$(git merge-base @ "$UPSTREAM")
 
-          if [ $LOCAL = $REMOTE ]; then
+          if [ $LOCAL = $REMOTE ] && [ "$(git rev-parse -q --verify refs/securix/built)" = "$LOCAL" ]; then
               echo "Up-to-date. Skipping."
               exit 0
+          elif [ $LOCAL = $REMOTE ]; then
+              _notify_current_user "[Sécurix] Mises à jour" "La reconstruction de votre système en arrière plan va commencer." || true
           elif [ $LOCAL = $BASE ]; then
               _notify_current_user "[Sécurix] Mises à jour" "Une mise à jour est disponible du système et sera téléchargé."
+              git pull || exit 1
+              _notify_current_user "[Sécurix] Mises à jour" "Le code de votre système a été mis à jour. La reconstruction de votre système en arrière plan va commencer."
           elif [ $REMOTE = $BASE ]; then
               _notify_current_user "[Sécurix] Mises à jour" "Votre système diverge du dépot de code à cause de changements locaux."
               exit 102
@@ -133,10 +138,6 @@ in
               _notify_current_user "[Sécurix] Mises à jour" "Votre système diverge du dépot de code et ne peut etre synchronisé automatiquement."
               exit 103
           fi
-
-          git pull || exit 1
-
-          _notify_current_user "[Sécurix] Mises à jour" "Le code de votre système a été mis à jour. La reconstruction de votre système en arrière plan va commencer."
         else
           echo "Repository does not exist, cloning..."
           mkdir -p "$REPO_DIR" || exit 1
@@ -151,7 +152,9 @@ in
         # the substitution was not made because the narinfo entry has a TTL of 30 days and is not invalidated. 
         # (https://git.lix.systems/lix-project/lix/issues/1268 and https://git.lix.systems/lix-project/lix/issues/1269)
 
+        BUILT=$(git rev-parse HEAD)
         nixos-rebuild boot --attr terminals."${config.securix.self.machine.identifier}".system --option narinfo-cache-positive-ttl 0
+        git update-ref refs/securix/built "$BUILT"
         nix-env -p /nix/var/nix/profiles/system --delete-generations +${toString cfg.maxGenerationsToKeep}
         nix-store --gc --max-freed 10G
 
