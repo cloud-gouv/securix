@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: MIT
 
-{ config, lib, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 let
   inherit (lib)
     mkIf
@@ -44,6 +49,8 @@ in
     };
 
     services.desktopManager.plasma6.enable = true;
+
+    environment.plasma6.excludePackages = with pkgs.kdePackages; [ discover ];
 
     environment.systemPackages = cfg.kde.lookAndFeelPackages;
     environment.etc."xdg/kdeglobals".text = ''
