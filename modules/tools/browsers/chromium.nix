@@ -307,10 +307,6 @@ in
         # Display a message on the "New Tab" page that this browser is managed
         NTPFooterManagementNoticeEnabled = true;
 
-        # Limit New Tab page customization
-        NTPCardsVisible = lib.mkIf (!lib.elem "allow-newtab-overrides" cfg.lockFlags) false;
-        NTPCustomBackgroundEnabled = lib.mkIf (!lib.elem "allow-newtab-overrides" cfg.lockFlags) false;
-
         # Future architecture for the PDF viewer.
         PdfViewerOutOfProcessIframeEnabled = true;
 
@@ -336,6 +332,11 @@ in
             };
           in
           mapAttrsToList mkChildren cfg.bookmarks;
+      }
+      # Limit New Tab page customization
+      // optionalAttrs (!lib.elem "allow-newtab-overrides" cfg.lockFlags) {
+        NTPCardsVisible = false;
+        NTPCustomBackgroundEnabled = false;
       }
       // proxySettings;
 
