@@ -84,6 +84,7 @@ pkgs.testers.nixosTest {
     assert chromium["SitePerProcess"] is True
     assert chromium["PasswordManagerEnabled"] is False
     assert chromium["ExtensionInstallBlocklist"] == ["*"]
+    assert chromium["NTPCardsVisible"] is False, chromium["NTPCardsVisible"]
 
     chromium_default = json.loads(
         securix.succeed("cat /etc/chromium/policies/managed/default.json")
