@@ -71,6 +71,7 @@ pkgs.testers.nixosTest {
         "Folder": "Productivity",
     } in firefox["Bookmarks"], firefox["Bookmarks"]
     assert firefox["ExtensionSettings"]["*"]["installation_mode"] == "blocked"
+    assert firefox.get("RequestedLocales") == ""
     devices = firefox["SecurityDevices"]
     assert devices["Add"]["OpenSC PKCS#11 Module"].endswith(
         "/lib/opensc-pkcs11.so"
