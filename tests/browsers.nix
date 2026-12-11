@@ -65,6 +65,7 @@ pkgs.testers.nixosTest {
 
     firefox = json.loads(securix.succeed("cat /etc/firefox/policies/policies.json"))["policies"]
     assert firefox["Homepage"]["URL"] == "http://127.0.0.1:8082", firefox["Homepage"]
+    assert firefox.get("OverrideFirstRunPage") == ""
     assert {
         "Title": "Github",
         "URL": "https://github.com",

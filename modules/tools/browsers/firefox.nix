@@ -139,6 +139,7 @@ in
           # homepage-locked will prevent the user from restoring session, that's bad UX!
           StartPage = "homepage";
         };
+        OverrideFirstRunPage = mkIf (cfg.homepage != null) (lib.mkDefault "");
 
         Bookmarks = lib.flatten (
           map (
