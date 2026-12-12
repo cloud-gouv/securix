@@ -48,6 +48,7 @@ in
     "allow-default-overrides"
     "allow-user-messaging-overrides"
     "allow-homepage-overrides"
+    "allow-newtab-overrides"
   ];
 
   proxyConfig = {
