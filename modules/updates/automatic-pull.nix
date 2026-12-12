@@ -14,6 +14,7 @@ let
     mkEnableOption
     mkIf
     mkOption
+    mkRenamedOptionModule
     types
     ;
 in
@@ -33,17 +34,19 @@ in
       description = "Branche du dépôt d'infrastructure Sécurix à mettre à jour";
     };
 
-    repoSubdir = mkOption {
-      type = types.str;
-      default = "securix";
-      description = "Sous-répertoire de la souche Sécurix";
-    };
     maxGenerationsToKeep = mkOption {
       type = types.int;
       default = 30;
       description = "Nombre des dernières générations à préserver";
     };
   };
+
+  imports = [
+    (mkRenamedOptionModule
+      [ "securix" "auto-updates" "repoSubdir" ]
+      [ "securix" "self" "machine" "infraRepositorySubdir" ]
+    )
+  ];
 
   config = mkIf cfg.enable {
     systemd.services.system-infrastructure-sync = {
@@ -168,7 +171,7 @@ in
           "SSH_AUTH_SOCK=/var/tmp/ssh-tpm-agent.sock"
           "REPO_DIR=${config.securix.self.machine.infraRepositoryPath}"
           "REPO_URL=${cfg.repoUrl}"
-          "REPO_SUBDIR=${cfg.repoSubdir}"
+          "REPO_SUBDIR=${config.securix.self.machine.infraRepositorySubdir}"
         ];
       };
     };
