@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2025 Ryan Lahfa <ryan.lahfa.ext@numerique.gouv.fr>
 # SPDX-FileContributor: 2026 Xavier Maso <xavier.maso@beta.gouv.fr>
+# SPDX-FileContributor: 2026 Titouan Heyrendt <titouan.heyrendt@hebeko.fr>
 #
 # SPDX-License-Identifier: MIT
 
@@ -181,13 +182,13 @@ in
       infraRepositoryPath = mkOption {
         type = types.path;
         default = "/etc/infrastructure";
-        description = "Chemin vers le référentiel d'infrastructure";
+        description = "Chemin vers le référentiel d'infrastructure. Utilisé aussi par les mises à jour automatiques (securix.auto-updates).";
       };
 
       infraRepositorySubdir = mkOption {
         type = types.str;
         default = "securix";
-        description = "Chemin vers la souche Sécurix utilisé dans le référentiel d'infrastructure";
+        description = "Chemin vers la souche Sécurix utilisé dans le référentiel d'infrastructure. Utilisé aussi par les mises à jour automatiques (securix.auto-updates).";
         example = "securix-security-team";
       };
 
