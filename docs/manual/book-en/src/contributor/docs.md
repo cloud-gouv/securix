@@ -26,3 +26,16 @@ xdg-open ./result/index.html
 xdg-open ./result/en/index.html  # English version
 xdg-open ./result/fr/index.html  # French version
 ```
+
+## Running SecurixOS in an interactive NixOS test VM
+
+If you want to run SecurixOS without having to install it on a
+physical machine, you can build the `minimal` NixOS test VM and run it
+interactively:
+
+```bash
+nix-build -A tests.minimal.driverInteractive
+./result/bin/nixos-test-driver --interactive
+```
+
+To log in the graphical session, you can use the user `user` with the password `user`.
