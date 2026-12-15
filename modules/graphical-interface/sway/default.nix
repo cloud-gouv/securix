@@ -15,7 +15,13 @@ in
 {
   imports = [ ./sway-config.nix ];
 
-  config = mkIf (cfg.enable && cfg.variant == "sway") {
+  options.securix.graphical-interface.sway = {
+    enable = lib.mkEnableOption "enable sway graphical interface";
+  };
+
+  config = mkIf (cfg.sway.enable) {
+    securix.graphical-interface.enable = true;
+
     environment.systemPackages = with pkgs; [
       grim # screenshot functionality
       slurp # screenshot functionality

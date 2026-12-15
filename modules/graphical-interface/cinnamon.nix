@@ -8,7 +8,13 @@ let
   cfg = config.securix.graphical-interface;
 in
 {
-  config = mkIf (cfg.enable && cfg.variant == "cinnamon") {
+  options.securix.graphical-interface.cinnamon = {
+    enable = lib.mkEnableOption "enable cinnamon graphical interface";
+  };
+
+  config = mkIf (cfg.cinnamon.enable) {
+    securix.graphical-interface.enable = true;
+
     services.xserver = {
       enable = true;
       displayManager = {

@@ -19,8 +19,9 @@ let
         {
           securix = {
             graphical-interface = {
-              enable = true;
-              variant = "sway";
+              sway = {
+                enable = true;
+              };
             };
             self = {
               mainDisk = "/dev/nvme0n1";

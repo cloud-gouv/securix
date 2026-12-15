@@ -12,8 +12,9 @@ let
       {
         securix = {
           graphical-interface = {
-            enable = true;
-            variant = "sway";
+            sway = {
+              enable = true;
+            };
           };
           tools.enable = true;
           self = {

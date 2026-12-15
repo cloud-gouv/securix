@@ -14,6 +14,8 @@ let
 in
 {
   options.securix.graphical-interface.kde = {
+    enable = lib.mkEnableOption "enable kde graphical interface";
+
     lookAndFeelPackages = mkOption {
       type = types.listOf types.package;
       default = [ ];
@@ -31,8 +33,9 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && cfg.variant == "kde") {
+  config = mkIf (cfg.kde.enable) {
     services.xserver.enable = true;
+    securix.graphical-interface.enable = true;
 
     services.displayManager.sddm = {
       enable = true;
