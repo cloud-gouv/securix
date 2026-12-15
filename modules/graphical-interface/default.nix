@@ -23,6 +23,7 @@ in
         "default"
         "kitty"
         "alacritty"
+        "ghostty"
       ];
       default = "default";
     };

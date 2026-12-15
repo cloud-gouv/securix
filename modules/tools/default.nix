@@ -39,8 +39,7 @@ in
       tigervnc
       # Some good terminals.
       alacritty
-      # Uncomment when NixOS 25.05 is used.
-      # ghostty
+      ghostty
       kitty
       tmux # Multiplexer
       screen # Multiplexer
