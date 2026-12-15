@@ -59,5 +59,7 @@ in
       [Wallet]
       Enabled=${if cfg.kde.kwallet.enable then "true" else "false"}
     '';
+
+    services.displayManager.defaultSession = "plasma";
   };
 }
