@@ -1,0 +1,15 @@
+// Your can write your own ~/.config/niri/config.kdl to ignore this file
+
+// niri default config
+include optional=true "default.kdl"
+
+// dux material shell local includes 
+include optional=true "~/.config/niri/dms/alttab.kdl"
+include optional=true "~/.config/niri/dms/binds.kdl"
+include optional=true "~/.config/niri/dms/colors.kdl"
+include optional=true "~/.config/niri/dms/cursor.kdl"
+include optional=true "~/.config/niri/dms/input.kdl"
+include optional=true "~/.config/niri/dms/layout.kdl"
+include optional=true "~/.config/niri/dms/outputs.kdl"
+include optional=true "~/.config/niri/dms/windowrules.kdl"
+include optional=true "~/.config/niri/dms/wpblur.kdl"
