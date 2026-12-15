@@ -1,0 +1,289 @@
+# SPDX-FileCopyrightText: 2026 Ryan Lahfa <ryan.lahfa.ext@numerique.gouv.fr>
+#
+# SPDX-License-Identifier: MIT
+
+name: "Auto-label: status"
+
+on:
+  # pull_request_target runs the base-branch workflow with a write token so it
+  # can label PRs. No checkout, no event data in steps, SHA-pinned action,
+  # same-repo PRs only.
+  pull_request_target: # zizmor: ignore[dangerous-triggers] - no checkout, no event data in steps, pinned action, same-repo PRs
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+  # workflow_run relabels the PR once CI completes. It never checks out or runs
+  # the triggering run; it only reads CI/review state and manages labels.
+  workflow_run: # zizmor: ignore[dangerous-triggers] - no checkout, no event data in steps, pinned action, same-repo PRs
+    workflows:
+      - '[Sécurix] Test suite'
+      - '[Sécurix] Formatting check'
+      - '[Sécurix] REUSE Licensing conformance'
+      - '[Sécurix] Security linting on GHA'
+      - '[Sécurix] Test the docs'
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: auto-label-status-${{ github.event.pull_request.number || github.event.workflow_run.head_branch || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  label:
+    if: github.repository == 'cloud-gouv/securix'
+    permissions:
+      actions: read
+      issues: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@d746ffe35508b1917358783b479e04febd2b8f71 # v9.0.0
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const sameRepo = `${owner}/${repo}`;
+
+            const STATUS = {
+              maintainers: 'status: awaiting-maintainers',
+              author: 'status: awaiting-author',
+              ci: 'status: awaiting-ci',
+              ready: 'status: ready-to-merge',
+              blocked: 'status: blocked',
+            };
+            const MAINTAINERS = ['OWNER', 'MEMBER'];
+            // CI workflows that gate status: ready-to-merge.
+            const CI_WORKFLOWS = [
+              '[Sécurix] Test suite',
+              '[Sécurix] Formatting check',
+              '[Sécurix] REUSE Licensing conformance',
+              '[Sécurix] Security linting on GHA',
+              '[Sécurix] Test the docs',
+            ];
+
+            async function currentLabels(issue_number) {
+              const { data } = await github.rest.issues.get({ owner, repo, issue_number });
+              return new Set(data.labels.map(l => l.name));
+            }
+
+            // Reconcile managed status labels: true adds, false removes.
+            // Unlisted labels (blocked, awaiting smoke testing) are manual and
+            // never touched.
+            async function reconcile(issue_number, desired) {
+              const current = await currentLabels(issue_number);
+              const toAdd = [];
+              for (const [name, want] of Object.entries(desired)) {
+                if (want && !current.has(name)) {
+                  toAdd.push(name);
+                } else if (!want && current.has(name)) {
+                  try {
+                    await github.rest.issues.removeLabel({ owner, repo, issue_number, name });
+                  } catch (e) {
+                    if (e.status !== 404) throw e;
+                  }
+                }
+              }
+              if (toAdd.length > 0) {
+                await github.rest.issues.addLabels({ owner, repo, issue_number, labels: toAdd });
+              }
+            }
+
+            // Latest pull_request run of each CI workflow on a commit:
+            // 'success', 'failure' or 'pending'.
+            async function ciOutcome(sha) {
+              const { data } = await github.rest.actions.listWorkflowRunsForRepo({
+                owner, repo, head_sha: sha, per_page: 100,
+              });
+              const latest = new Map();
+              for (const run of data.workflow_runs) {
+                if (run.event !== 'pull_request') continue;
+                const prev = latest.get(run.name);
+                if (!prev || run.run_number > prev.run_number) latest.set(run.name, run);
+              }
+              let pending = false;
+              let failed = false;
+              for (const name of CI_WORKFLOWS) {
+                const run = latest.get(name);
+                if (!run) {
+                  pending = true;
+                } else if (run.status !== 'completed') {
+                  pending = true;
+                } else if (run.conclusion !== 'success') {
+                  failed = true;
+                }
+              }
+              if (failed) return 'failure';
+              if (pending) return 'pending';
+              return 'success';
+            }
+
+            async function latestMaintainerReview(issue_number) {
+              const { data } = await github.rest.pulls.listReviews({
+                owner, repo, pull_number: issue_number, per_page: 100,
+              });
+              const states = ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'];
+              const reviews = data
+                .filter(r => MAINTAINERS.includes(r.author_association))
+                .filter(r => r.user?.type !== 'Bot')
+                .filter(r => states.includes(r.state))
+                .sort((a, b) => new Date(a.submitted_at) - new Date(b.submitted_at));
+              return reviews.pop();
+            }
+
+            const event = context.eventName;
+            let pr;
+
+            if (event === 'workflow_run') {
+              const run = context.payload.workflow_run;
+              if (!run || run.event !== 'pull_request') return;
+              if (run.head_repository?.full_name !== sameRepo) return;
+              pr = run.pull_requests?.[0];
+              if (!pr) {
+                const { data } = await github.rest.pulls.list({
+                  owner, repo, head: `${owner}:${run.head_branch}`, state: 'open', per_page: 1,
+                });
+                pr = data[0];
+              }
+            } else {
+              pr = context.payload.pull_request;
+              if (!pr) return;
+            }
+            if (!pr) return;
+            if (pr.head?.repo?.full_name !== sameRepo) return;
+
+            const issue_number = pr.number;
+
+            if (event === 'workflow_run') {
+              const run = context.payload.workflow_run;
+              const current = await currentLabels(issue_number);
+              if (current.has(STATUS.blocked)) return;
+
+              if (run.conclusion === 'failure' || run.conclusion === 'timed_out') {
+                await reconcile(issue_number, {
+                  [STATUS.ready]: false,
+                  [STATUS.maintainers]: false,
+                  [STATUS.ci]: true,
+                });
+                return;
+              }
+              if (run.conclusion !== 'success') return;
+
+              const [outcome, review] = await Promise.all([
+                ciOutcome(pr.head.sha),
+                latestMaintainerReview(issue_number),
+              ]);
+              if (outcome === 'pending') return;
+              if (outcome === 'failure') {
+                await reconcile(issue_number, {
+                  [STATUS.ready]: false,
+                  [STATUS.maintainers]: false,
+                  [STATUS.ci]: true,
+                });
+              } else if (review?.state === 'APPROVED') {
+                await reconcile(issue_number, {
+                  [STATUS.ready]: true,
+                  [STATUS.maintainers]: false,
+                  [STATUS.author]: false,
+                  [STATUS.ci]: false,
+                });
+              } else if (review?.state === 'CHANGES_REQUESTED') {
+                await reconcile(issue_number, {
+                  [STATUS.ready]: false,
+                  [STATUS.maintainers]: false,
+                  [STATUS.ci]: false,
+                  [STATUS.author]: true,
+                });
+              } else if (!current.has(STATUS.author)) {
+                await reconcile(issue_number, {
+                  [STATUS.ready]: false,
+                  [STATUS.ci]: false,
+                  [STATUS.maintainers]: true,
+                });
+              }
+              return;
+            }
+
+            if (event === 'pull_request_target') {
+              const current = await currentLabels(issue_number);
+              if (current.has(STATUS.blocked)) {
+                // Keep the manual block; drop stale automation labels.
+                await reconcile(issue_number, {
+                  [STATUS.author]: false,
+                  [STATUS.ci]: false,
+                  [STATUS.ready]: false,
+                });
+                return;
+              }
+              // New PR, reopen, push or ready-for-review: back to maintainers.
+              // A push invalidates prior approval and CI labels.
+              await reconcile(issue_number, {
+                [STATUS.author]: false,
+                [STATUS.ci]: false,
+                [STATUS.ready]: false,
+                [STATUS.maintainers]: true,
+              });
+              return;
+            }
+
+            if (event === 'pull_request_review' || event === 'pull_request_review_comment') {
+              let state;
+              let authorAssociation;
+              let user;
+              if (event === 'pull_request_review') {
+                const review = context.payload.review;
+                if (!review) return;
+                state = review.state;
+                authorAssociation = review.author_association;
+                user = review.user;
+              } else {
+                const comment = context.payload.comment;
+                if (!comment) return;
+                state = 'commented';
+                authorAssociation = comment.author_association;
+                user = comment.user;
+              }
+              if (!MAINTAINERS.includes(authorAssociation)) return;
+              if (user?.type === 'Bot') return;
+
+              const current = await currentLabels(issue_number);
+              if (current.has(STATUS.blocked)) return;
+
+              if (state === 'changes_requested' || (state === 'commented' && current.has(STATUS.maintainers))) {
+                await reconcile(issue_number, {
+                  [STATUS.maintainers]: false,
+                  [STATUS.ready]: false,
+                  [STATUS.ci]: false,
+                  [STATUS.author]: true,
+                });
+                return;
+              }
+
+              if (state === 'approved') {
+                const outcome = await ciOutcome(pr.head.sha);
+                if (outcome === 'success') {
+                  await reconcile(issue_number, {
+                    [STATUS.ready]: true,
+                    [STATUS.maintainers]: false,
+                    [STATUS.author]: false,
+                    [STATUS.ci]: false,
+                  });
+                } else if (outcome === 'failure') {
+                  await reconcile(issue_number, {
+                    [STATUS.ready]: false,
+                    [STATUS.maintainers]: false,
+                    [STATUS.author]: false,
+                    [STATUS.ci]: true,
+                  });
+                } else {
+                  await reconcile(issue_number, {
+                    [STATUS.ready]: false,
+                    [STATUS.author]: false,
+                    [STATUS.maintainers]: true,
+                  });
+                }
+                return;
+              }
+            }
