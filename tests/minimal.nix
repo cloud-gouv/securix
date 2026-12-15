@@ -12,8 +12,9 @@ let
       {
         securix = {
           graphical-interface = {
-            enable = true;
-            variant = "kde";
+            kde = {
+              enable = true;
+            };
           };
           self = {
             mainDisk = "/dev/nvme0n1";
