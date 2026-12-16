@@ -22,7 +22,7 @@ in
       recommendedServices.enable = true;
     };
 
-    environment.etc."niri/config.kdl".source = pkgs.replaceVars ./config.kdl {};
-    environment.etc."niri/default.kdl".source = pkgs.replaceVars ./config-niri-default.kdl {};
+    environment.etc."niri/config.kdl".source = ./config.kdl;
+    environment.etc."niri/default.kdl".source = ./config-niri-default.kdl;
   };
 }
