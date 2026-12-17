@@ -155,6 +155,7 @@ in
         DisableProfileImport = true;
         NoDefaultBookmarks = true;
         NewTabPage = lib.mkIf (!lib.elem "allow-newtab-overrides" cfg.lockFlags) false;
+        RequestedLocales = "";
 
         # Don't save password on Firefox to avoid data losses
         PasswordManagerEnabled = false;
