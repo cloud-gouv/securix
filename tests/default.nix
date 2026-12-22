@@ -16,7 +16,6 @@
   vpn-profiles-characterization = import ./vpn-profiles-characterization.nix {
     inherit pkgs libSecurix;
   };
-  vpn-profiles-legacy-channel = import ./vpn-profiles-legacy-channel.nix { inherit pkgs libSecurix; };
   vpn-profiles-module-refactor = import ./vpn-profiles-module-refactor.nix {
     inherit pkgs libSecurix;
   };
