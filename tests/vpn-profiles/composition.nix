@@ -12,7 +12,7 @@
 { pkgs, libSecurix }:
 let
   inherit (pkgs) lib;
-  common = import ./vpn-profiles-common.nix { inherit pkgs; };
+  common = import ./common.nix { inherit pkgs; };
 
   stagingEndpoint = "vpn-01-staging.example.gouv.fr";
 
@@ -98,4 +98,4 @@ assert lib.assertMsg (failures == [ ]) ''
   VPN profiles no longer compose as expected. Failing checks:
   ${lib.concatMapStringsSep "\n" (f: "  - ${f}") failures}
 '';
-pkgs.runCommand "vpn-profiles-composition" { } "touch $out"
+pkgs.runCommand "composition" { } "touch $out"

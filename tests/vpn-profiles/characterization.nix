@@ -6,20 +6,17 @@
 #
 # This test evaluates the configuration produced by mkTerminal
 # and checks the observable artifacts,
-# using the new vpn profiles modules
+# using the legacy vpnProfiles channel.
 
 { pkgs, libSecurix }:
 let
-  common = import ./vpn-profiles-common.nix { inherit pkgs; };
+  common = import ./common.nix { inherit pkgs; };
 in
-common.mkTest "vpn-profiles-module-refactor" (
+common.mkTest "characterization" (
   libSecurix.mkTerminal {
     name = "vpn-profiles";
-    inherit (common) userSpecificModule;
+    inherit (common) userSpecificModule vpnProfiles;
     extraOperators = { inherit (common) alice; };
-    modules = [
-      common.baseModule
-      { securix.vpn.profiles = common.vpnProfiles; }
-    ];
+    modules = [ common.baseModule ];
   }
 )

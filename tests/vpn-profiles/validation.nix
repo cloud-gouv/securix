@@ -7,7 +7,7 @@
 { pkgs, libSecurix }:
 let
   inherit (pkgs) lib;
-  common = import ./vpn-profiles-common.nix { inherit pkgs; };
+  common = import ./common.nix { inherit pkgs; };
 
   aliceWithUnknownVpn = lib.recursiveUpdate common.alice {
     securix.self.user.allowedVPNs = [
@@ -54,4 +54,4 @@ assert lib.assertMsg (failures == [ ]) ''
   Assertions actually raised:
   ${messages}
 '';
-pkgs.runCommand "vpn-profiles-validation" { } "touch $out"
+pkgs.runCommand "validation" { } "touch $out"

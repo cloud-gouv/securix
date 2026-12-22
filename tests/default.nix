@@ -13,12 +13,5 @@
   browsers = import ./browsers.nix { inherit pkgs libSecurix; };
   hostname-without-identity = import ./hostname-without-identity.nix { inherit pkgs libSecurix; };
   headless-terminal = import ./headless-terminal.nix { inherit pkgs libSecurix; };
-  vpn-profiles-characterization = import ./vpn-profiles-characterization.nix {
-    inherit pkgs libSecurix;
-  };
-  vpn-profiles-module-refactor = import ./vpn-profiles-module-refactor.nix {
-    inherit pkgs libSecurix;
-  };
-  vpn-profiles-composition = import ./vpn-profiles-composition.nix { inherit pkgs libSecurix; };
-  vpn-profiles-validation = import ./vpn-profiles-validation.nix { inherit pkgs libSecurix; };
+  vpn-profiles = import ./vpn-profiles { inherit pkgs libSecurix; };
 }
