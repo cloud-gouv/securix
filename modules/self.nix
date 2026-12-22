@@ -262,7 +262,17 @@ in
       ]
       ++ map (vpn: {
         assertion = config.securix.vpn.profiles ? ${vpn};
-        message = "L'utilisateur ${toString cfg.user.username} référence le VPN `${vpn}` qui n'existe pas dans `securix.vpn.profiles`.";
+        message =
+          let
+            suggestions =
+              let
+                closeProfilesNames =
+                  allProfilesNames: builtins.filter (p: lib.strings.levenshteinAtMost 2 vpn p) allProfilesNames;
+                format = profiles: lib.concatStringsSep ", " (builtins.map (p: "`${p}`") profiles);
+              in
+              format (closeProfilesNames (builtins.attrNames config.securix.vpn.profiles));
+          in
+          "L'utilisateur ${toString cfg.user.username} référence le VPN `${vpn}` qui n'existe pas dans `securix.vpn.profiles`. Vouliez-vous dire : ${suggestions} ?";
       }) cfg.user.allowedVPNs;
       services.getty.helpLine = optionalString isMachineConfig ''
         Bienvenue sur Sécurix (identifiant ${toString machineIdentifier}).
