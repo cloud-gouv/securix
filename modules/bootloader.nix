@@ -3,8 +3,6 @@
 # SPDX-License-Identifier: MIT
 
 { pkgs, lib, ... }: {
-  boot.initrd.systemd.enable = lib.mkDefault true;
-
   boot.loader.systemd-boot.enable = lib.mkForce false;
 
   boot.lanzaboote = {

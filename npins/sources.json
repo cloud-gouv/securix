@@ -1,17 +1,20 @@
 {
   "pins": {
     "agenix": {
-      "type": "Git",
+      "type": "GitRelease",
       "repository": {
         "type": "GitHub",
         "owner": "ryantm",
         "repo": "agenix"
       },
-      "branch": "main",
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
       "submodules": false,
-      "revision": "fcdea223397448d35d9b31f798479227e80183f6",
-      "url": "https://github.com/ryantm/agenix/archive/fcdea223397448d35d9b31f798479227e80183f6.tar.gz",
-      "hash": "sha256-wyT7Pl6tMFbFrs8Lk/TlEs81N6L+VSybPfiIgzU8lbQ="
+      "version": "0.18.0",
+      "revision": "9353cb29366a8535ac9483065284785fd48012a2",
+      "url": "https://api.github.com/repos/ryantm/agenix/tarball/refs/tags/0.18.0",
+      "hash": "sha256-/FjF9A8HVLVftjdmz1MPA2G0wSYWRaC628NTAsCqeyI="
     },
     "disko": {
       "type": "Git",
@@ -22,9 +25,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "5ba0c9555c28685e57fa54c7a25e42c7efdbfc8d",
-      "url": "https://github.com/nix-community/disko/archive/5ba0c9555c28685e57fa54c7a25e42c7efdbfc8d.tar.gz",
-      "hash": "sha256-EcCaSTKnmg2o4wLKaN1aqQFomwyhO7ik0bX9COdyCas="
+      "revision": "b4b178f363e2e301a6137d734414b1c0182690aa",
+      "url": "https://github.com/nix-community/disko/archive/b4b178f363e2e301a6137d734414b1c0182690aa.tar.gz",
+      "hash": "sha256-D95UsazXHYGv3cCKoiKAdkWttY+IewbtrCy1IB/b7rQ="
     },
     "git-hooks": {
       "type": "Git",
@@ -35,9 +38,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "9364dc02281ce2d37a1f55b6e51f7c0f65a75f17",
-      "url": "https://github.com/cachix/git-hooks.nix/archive/9364dc02281ce2d37a1f55b6e51f7c0f65a75f17.tar.gz",
-      "hash": "sha256-R10v2hoJRLq8jcL4syVFag7nIGE7m13qO48wRIukWNg="
+      "revision": "26f3f17f0d64137a569aa30ad953a59ab6662be2",
+      "url": "https://github.com/cachix/git-hooks.nix/archive/26f3f17f0d64137a569aa30ad953a59ab6662be2.tar.gz",
+      "hash": "sha256-ddfB/7u6gJk6VjxNOZit/MZssPhnFzC8BI5lfp6TuIk="
     },
     "lanzaboote": {
       "type": "GitRelease",
@@ -50,16 +53,17 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v1.1.0",
-      "revision": "7c9a54a7f87b4539ddbd8bda09a8a5f5f9361aa9",
-      "url": "https://api.github.com/repos/nix-community/lanzaboote/tarball/refs/tags/v1.1.0",
-      "hash": "sha256-hqijVSEETttmo8Okql9/LG0Ua34hdciKW1a5zzlj8mU="
+      "version": "v1.2.0",
+      "revision": "d4db37c6f22c63339562672babec51a8952f1325",
+      "url": "https://api.github.com/repos/nix-community/lanzaboote/tarball/refs/tags/v1.2.0",
+      "hash": "sha256-sr4Kfp6yaXUeyKL6n0Y8/ElcR3momIRC20HFc+LF22s="
     },
     "nixpkgs": {
       "type": "Channel",
-      "name": "nixos-26.05",
-      "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.1947.a0374025a863/nixexprs.tar.xz",
-      "hash": "sha256-PoRRDfm1khYEJCk5KyX4Snud03VzRcmxKil5n6drTI0="
+      "name": "nixos-26.11",
+      "artifact": "nixexprs.tar.xz",
+      "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.937.dd3cfcafd316/nixexprs.tar.xz",
+      "hash": "sha256-kTFKIqEYYC5XSV9vsMic8DpG/0cu+c0KPrglSt/AA0E="
     },
     "portail": {
       "type": "Git",
@@ -70,10 +74,10 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "464948f6f52bb343e7cb1bc3906a3c6dc79556f3",
-      "url": "https://github.com/cloud-gouv/portail/archive/464948f6f52bb343e7cb1bc3906a3c6dc79556f3.tar.gz",
-      "hash": "sha256-K6x/DA3Y3SSIUYfGeDO0VUdIkT5szKXfK3J5Zlg/V7E="
+      "revision": "558fc90a4aa39d9b05c4a946eeade770cdf8bf92",
+      "url": "https://github.com/cloud-gouv/portail/archive/558fc90a4aa39d9b05c4a946eeade770cdf8bf92.tar.gz",
+      "hash": "sha256-96zfdS1egzo6zfvXW0oMixv73mjcHnUPzcHvgIxpljU="
     }
   },
-  "version": 7
+  "version": 8
 }
