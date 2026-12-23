@@ -18,12 +18,13 @@ on:
   # workflow_run relabels the PR once CI completes. It never checks out or runs
   # the triggering run; it only reads CI/review state and manages labels.
   workflow_run: # zizmor: ignore[dangerous-triggers] - no checkout, no event data in steps, pinned action, same-repo PRs
+    # Workflow names are glob patterns: escape the literal square brackets.
     workflows:
-      - '[Sécurix] Test suite'
-      - '[Sécurix] Formatting check'
-      - '[Sécurix] REUSE Licensing conformance'
-      - '[Sécurix] Security linting on GHA'
-      - '[Sécurix] Test the docs'
+      - '\[Sécurix\] Test suite'
+      - '\[Sécurix\] Formatting check'
+      - '\[Sécurix\] REUSE Licensing conformance'
+      - '\[Sécurix\] Security linting on GHA'
+      - '\[Sécurix\] Test the docs'
     types: [completed]
 
 permissions: {}
