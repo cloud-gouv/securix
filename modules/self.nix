@@ -4,7 +4,6 @@
 # SPDX-License-Identifier: MIT
 
 {
-  vpnProfiles,
   pkgs,
   config,
   lib,
@@ -116,7 +115,7 @@ in
       };
 
       allowedVPNs = mkOption {
-        type = types.listOf (types.enum (builtins.attrNames vpnProfiles));
+        type = types.listOf types.str;
         default = [ ];
         description = "Liste des VPNs provisionnés pour l'utilisateur";
         example = [ "vpn-01" ];
@@ -260,7 +259,21 @@ in
           assertion = cfg.user.hashedPassword != "";
           message = "securix.self.user.hashedPassword ne peut pas être une chaîne vide.";
         }
-      ];
+      ]
+      ++ map (vpn: {
+        assertion = config.securix.vpn.profiles ? ${vpn};
+        message =
+          let
+            suggestions =
+              let
+                closeProfilesNames =
+                  allProfilesNames: builtins.filter (p: lib.strings.levenshteinAtMost 2 vpn p) allProfilesNames;
+                format = profiles: lib.concatStringsSep ", " (builtins.map (p: "`${p}`") profiles);
+              in
+              format (closeProfilesNames (builtins.attrNames config.securix.vpn.profiles));
+          in
+          "L'utilisateur ${toString cfg.user.username} référence le VPN `${vpn}` qui n'existe pas dans `securix.vpn.profiles`. Vouliez-vous dire : ${suggestions} ?";
+      }) cfg.user.allowedVPNs;
       services.getty.helpLine = optionalString isMachineConfig ''
         Bienvenue sur Sécurix (identifiant ${toString machineIdentifier}).
         ${optionalString isUserConfig "Utilisateur principal: ${toString cfg.user.email}."}
