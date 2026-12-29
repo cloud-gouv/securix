@@ -79,7 +79,7 @@ in
           # Check if there are active sessions
           if [[ ''${#sessions[@]} -eq 0 ]]; then
               echo "No active sessions found." >&2
-              return 1
+              return 0
           fi
 
           for session in "''${sessions[@]}"; do
@@ -126,7 +126,7 @@ in
               echo "Up-to-date. Skipping."
               exit 0
           elif [ $LOCAL = $REMOTE ]; then
-              _notify_current_user "[Sécurix] Mises à jour" "La reconstruction de votre système en arrière plan va commencer." || true
+              _notify_current_user "[Sécurix] Mises à jour" "La reconstruction de votre système en arrière plan va commencer."
           elif [ $LOCAL = $BASE ]; then
               _notify_current_user "[Sécurix] Mises à jour" "Une mise à jour est disponible du système et sera téléchargé."
               git pull || exit 1
