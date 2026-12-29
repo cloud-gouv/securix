@@ -34,3 +34,5 @@ SPDX-License-Identifier: MIT
   of reporting "Up-to-date" until the next commit. The last built commit is
   recorded in `refs/securix/built`, by the service and by `upgrade boot` or
   `upgrade switch`.
+- `system-infrastructure-sync` no longer stops at the first notification when
+  no user is logged in. It used to exit before pulling or rebuilding.
