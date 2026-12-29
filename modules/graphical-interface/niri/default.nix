@@ -22,7 +22,13 @@ in
       recommendedServices.enable = true;
     };
 
+    environment.systemPackages = with pkgs; [
+      libnotify  # notify-send
+      wl-mirror  # wayland mirror screen
+      fuzzel     # simple menu selector
+      dux-gop    # dux gop tool
+    ];
+
     environment.etc."niri/config.kdl".source = ./config.kdl;
-    environment.etc."niri/default.kdl".source = ./config-niri-default.kdl;
   };
 }
