@@ -27,6 +27,7 @@ in
     };
 
     environment.systemPackages = with pkgs; [
+      xwayland-satellite  # support x11 apps
       libnotify  # notify-send
       wl-mirror  # wayland mirror screen
       fuzzel     # simple menu selector
