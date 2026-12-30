@@ -38,7 +38,16 @@ in
     ./deprecated.nix
   ];
 
-  config = {
-    services.libinput = mkIf cfg.enable { enable = true; };
+  config = mkIf (cfg.enable) {
+    services.libinput.enable = true;
+    services.xserver.enable = true;
+    services.displayManager.sddm = {
+      enable = true;
+      settings = mkIf config.securix.admins.enable {
+        Users.HideUsers = lib.concatMapAttrsStringSep "," (
+          _: admin: admin.name
+        ) config.securix.admins.accounts;
+      };
+    };
   };
 }
