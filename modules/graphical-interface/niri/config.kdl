@@ -1,5 +1,5 @@
 // force generate user config
 spawn-at-startup "dms" "setup" "headless" "--compositor" "niri" "--stock-binds" "--terminal" "ghostty" "--no-systemd" "--force"
-
+spawn-at-startup "dms" "run"
 // overide lockPamExternallyManaged in order to allow yubykey to unlock lockscreen
 spawn-sh-at-startup "TMPCONFIG=$(mktemp) DMSCONFIG=~/.config/dms/settings.json && jq '.lockPamExternallyManaged = true' \"$DMSCONFIG\" > \"$TMPCONFIG\" && mv \"$TMPCONFIG\" \"$DMSCONFIG\""
