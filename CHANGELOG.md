@@ -30,6 +30,11 @@ SPDX-License-Identifier: MIT
   network, unready TPM2). The start rate limit is disabled and failures are
   retried with an exponential backoff capped at 4 hours, so an automatic
   upgrade always eventually runs.
+- `securix.auto-updates.repoSubdir` is renamed to
+  `securix.self.machine.infraRepositorySubdir`, which `upgrade` already uses.
+  `system-infrastructure-sync` no longer fails on `cd` when only
+  `infraRepositorySubdir` is set. The old name still works with a warning.
+  Setting both to different values is now an evaluation error.
 - `system-infrastructure-sync` retries a commit whose rebuild failed instead
   of reporting "Up-to-date" until the next commit. The last built commit is
   recorded in `refs/securix/built`, by the service and by `upgrade boot` or
