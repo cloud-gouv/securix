@@ -139,6 +139,7 @@ in
           # homepage-locked will prevent the user from restoring session, that's bad UX!
           StartPage = "homepage";
         };
+        OverrideFirstRunPage = mkIf (cfg.homepage != null) (lib.mkDefault "");
 
         Bookmarks = lib.flatten (
           map (
@@ -155,6 +156,7 @@ in
         DisableProfileImport = true;
         NoDefaultBookmarks = true;
         NewTabPage = lib.mkIf (!lib.elem "allow-newtab-overrides" cfg.lockFlags) false;
+        RequestedLocales = "";
 
         # Don't save password on Firefox to avoid data losses
         PasswordManagerEnabled = false;

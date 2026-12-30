@@ -184,160 +184,163 @@ in
 
       homepageLocation = cfg.homepage;
 
-      extraOpts = {
-        # Always show the bookmark bar.
-        BookmarkBarEnabled = true;
-        # Always let the user create more profiles.
-        BrowserAddPersonEnabled = true;
-        # Always let the user use the guest mode if they want.
-        BrowserGuestModeEnabled = true;
-        # Let the user edit bookmarks if needed.
-        EditBookmarksEnabled = true;
+      extraOpts = lib.mkMerge [
+        {
+          # Always show the bookmark bar.
+          BookmarkBarEnabled = true;
+          # Always let the user create more profiles.
+          BrowserAddPersonEnabled = true;
+          # Always let the user use the guest mode if they want.
+          BrowserGuestModeEnabled = true;
+          # Let the user edit bookmarks if needed.
+          EditBookmarksEnabled = true;
 
-        # TODO: allow customization of the label.
-        EnterpriseCustomLabel = "Securix";
-        EnterpriseCustomLabelForBrowser = "Securix";
-        # EnterpriseLogoUrl = "";
-        # EnterpriseLogoUrlForBrowser = "";
-        # TODO: should we enable this security?
-        # EnterpriseRealTimeUrlCheckMode = false;
+          # TODO: allow customization of the label.
+          EnterpriseCustomLabel = "Securix";
+          EnterpriseCustomLabelForBrowser = "Securix";
+          # EnterpriseLogoUrl = "";
+          # EnterpriseLogoUrlForBrowser = "";
+          # TODO: should we enable this security?
+          # EnterpriseRealTimeUrlCheckMode = false;
 
-        # Try to upgrade connections to HTTPS as much as possible.
-        HttpsUpgradesEnabled = true;
+          # Try to upgrade connections to HTTPS as much as possible.
+          HttpsUpgradesEnabled = true;
 
-        # Here are a bunch of power savings knobs.
-        # We try to optimize for a moderate power saving experience
-        # by default.
-        HighEfficiencyModeEnabled = true;
-        IntensiveWakeUpThrottlingEnabled = true;
-        MemorySaverModeSavings = 1; # 0 or 2
-        BatterySaverModeAvailability = 1;
+          # Here are a bunch of power savings knobs.
+          # We try to optimize for a moderate power saving experience
+          # by default.
+          HighEfficiencyModeEnabled = true;
+          IntensiveWakeUpThrottlingEnabled = true;
+          MemorySaverModeSavings = 1; # 0 or 2
+          BatterySaverModeAvailability = 1;
 
-        # Allow DNS interception to determine whether
-        # we have a proxy that knows how to deal with certain DNS.
-        # Allow to suggest "Try http://intranet" error messages.
-        IntranetRedirectBehavior = 3;
+          # Allow DNS interception to determine whether
+          # we have a proxy that knows how to deal with certain DNS.
+          # Allow to suggest "Try http://intranet" error messages.
+          IntranetRedirectBehavior = 3;
 
-        # Home page != New tab page.
-        HomepageIsNewTabPage = false;
-        # Always restore previous tabs on startup.
-        RestoreOnStartup = 1;
-        # Show the home button.
-        ShowHomeButton = true;
+          # Home page != New tab page.
+          HomepageIsNewTabPage = false;
+          # Always restore previous tabs on startup.
+          RestoreOnStartup = 1;
+          # Show the home button.
+          ShowHomeButton = true;
 
-        # In general, Autoplay is never a fun feature.
-        AutoplayAllowed = false;
+          # In general, Autoplay is never a fun feature.
+          AutoplayAllowed = false;
 
-        # Some websites may require it.
-        BlockThirdPartyCookies = true;
+          # Some websites may require it.
+          BlockThirdPartyCookies = true;
 
-        # Isolate all origins into their own process/sandbox.
-        # IsolateOrigins takes a list of origins, SitePerProcess is the
-        # blanket switch.
-        SitePerProcess = true;
-        # Block any external extension to install.
-        BlockExternalExtensions = true;
-        # By default, we will block any extension install, mirroring what the
-        # Firefox side does. Unlocking it is opt-in through the lock flags.
-        ExtensionInstallBlocklist = lib.optionals (!lib.elem "allow-extension-installs" cfg.lockFlags) [
-          "*"
-        ];
-        # Block developer mode for extensions.
-        ExtensionDeveloperModeSettings = 1;
+          # Isolate all origins into their own process/sandbox.
+          # IsolateOrigins takes a list of origins, SitePerProcess is the
+          # blanket switch.
+          SitePerProcess = true;
+          # Block any external extension to install.
+          BlockExternalExtensions = true;
+          # By default, we will block any extension install, mirroring what the
+          # Firefox side does. Unlocking it is opt-in through the lock flags.
+          ExtensionInstallBlocklist = lib.optionals (!lib.elem "allow-extension-installs" cfg.lockFlags) [
+            "*"
+          ];
+          # Block developer mode for extensions.
+          ExtensionDeveloperModeSettings = 1;
 
-        # Allow system CA certificates.
-        CAPlatformIntegrationEnabled = true;
-        # Let the user only provision *user* certificates.
-        CACertificateManagementAllowed = 1;
+          # Allow system CA certificates.
+          CAPlatformIntegrationEnabled = true;
+          # Let the user only provision *user* certificates.
+          CACertificateManagementAllowed = 1;
 
-        # Do not use Chromium native password manager.
-        PasswordManagerEnabled = false;
+          # Do not use Chromium native password manager.
+          PasswordManagerEnabled = false;
 
-        # Forbid all generative AI from Google.
-        GenAiDefaultSettings = 2; # Do not allow GenAI features.
-        BuiltInAIAPIsEnabled = false;
+          # Forbid all generative AI from Google.
+          GenAiDefaultSettings = 2; # Do not allow GenAI features.
+          BuiltInAIAPIsEnabled = false;
 
-        # Do not let the browser use Google to obtain accurate time information.
-        BrowserNetworkTimeQueriesEnabled = false;
+          # Do not let the browser use Google to obtain accurate time information.
+          BrowserNetworkTimeQueriesEnabled = false;
 
-        # Disable Google feedback surveys.
-        FeedbackSurveysEnabled = false;
-        # Disable Google Web Store icon.
-        HideWebStoreIcon = true;
-        # Disable any telemetry to Google.
-        MetricsReportingEnabled = false;
-        # Disable any advertising from Google.
-        PromotionsEnabled = false;
-        # Do not recommend media.
-        MediaRecommendationsEnabled = false;
-        # Do not report domain reliability to Google.
-        DomainReliabilityAllowed = false;
-        # Ensure that the Accept-Language and navigator.languages options
-        # are privacy-preserving.
-        ReduceAcceptLanguageEnabled = true;
+          # Disable Google feedback surveys.
+          FeedbackSurveysEnabled = false;
+          # Disable Google Web Store icon.
+          HideWebStoreIcon = true;
+          # Disable any telemetry to Google.
+          MetricsReportingEnabled = false;
+          # Disable any advertising from Google.
+          PromotionsEnabled = false;
+          # Do not recommend media.
+          MediaRecommendationsEnabled = false;
+          # Do not report domain reliability to Google.
+          DomainReliabilityAllowed = false;
+          # Ensure that the Accept-Language and navigator.languages options
+          # are privacy-preserving.
+          ReduceAcceptLanguageEnabled = true;
 
-        # These options controls nudges to the user
-        # to restart Chromium to benefit from updates.
-        # Sometimes, critical security updates.
-        # Or 1
-        RelaunchNotification = 2;
-        # Every day.
-        RelaunchNotificationPeriod = 86400000;
+          # These options controls nudges to the user
+          # to restart Chromium to benefit from updates.
+          # Sometimes, critical security updates.
+          # Or 1
+          RelaunchNotification = 2;
+          # Every day.
+          RelaunchNotificationPeriod = 86400000;
 
-        # RequireOnlineRevocationChecksForLocalAnchors = true;
+          # RequireOnlineRevocationChecksForLocalAnchors = true;
 
-        # Do not allow the browser connect to a Google account.
-        # Even if the user logs in to any Google service.
-        BrowserSignin = 0;
+          # Do not allow the browser connect to a Google account.
+          # Even if the user logs in to any Google service.
+          BrowserSignin = 0;
 
-        # Disable the usage of built-in DNS client.
-        # Use the system DNS resolver.
-        BuiltInDnsClientEnabled = false;
+          # Disable the usage of built-in DNS client.
+          # Use the system DNS resolver.
+          BuiltInDnsClientEnabled = false;
 
-        # TODO: allow DOH by default?
-        # More secure than usual DNS.
-        # DnsOverHttpsMode = "automatic";
-        # DnsOverHttpsTemplates = "";
+          # TODO: allow DOH by default?
+          # More secure than usual DNS.
+          # DnsOverHttpsMode = "automatic";
+          # DnsOverHttpsTemplates = "";
 
-        # Do not care if Chromium is by default.
-        DefaultBrowserSettingEnabled = false;
+          # Do not care if Chromium is by default.
+          DefaultBrowserSettingEnabled = false;
 
-        # Display a message when an extension modifies the "New Tab" page
-        NTPFooterExtensionAttributionEnabled = true;
-        # Display a message on the "New Tab" page that this browser is managed
-        NTPFooterManagementNoticeEnabled = true;
+          # Display a message when an extension modifies the "New Tab" page
+          NTPFooterExtensionAttributionEnabled = true;
+          # Display a message on the "New Tab" page that this browser is managed
+          NTPFooterManagementNoticeEnabled = true;
 
-        # Limit New Tab page customization
-        NTPCardsVisible = lib.mkIf (!lib.elem "allow-newtab-overrides" cfg.lockFlags) false;
-        NTPCustomBackgroundEnabled = lib.mkIf (!lib.elem "allow-newtab-overrides" cfg.lockFlags) false;
+          # Future architecture for the PDF viewer.
+          PdfViewerOutOfProcessIframeEnabled = true;
 
-        # Future architecture for the PDF viewer.
-        PdfViewerOutOfProcessIframeEnabled = true;
+          # Enable PQC options by default.
+          PostQuantumKeyAgreementEnabled = true;
+          # Enable HTTP/3 QUIC by default.
+          QuicAllowed = true;
+          # Do not let WebAuthn store credentials on broken TLS certificates.
+          AllowWebAuthnWithBrokenTlsCerts = false;
 
-        # Enable PQC options by default.
-        PostQuantumKeyAgreementEnabled = true;
-        # Enable HTTP/3 QUIC by default.
-        QuicAllowed = true;
-        # Do not let WebAuthn store credentials on broken TLS certificates.
-        AllowWebAuthnWithBrokenTlsCerts = false;
-
-        # Pre-installed bookmarks
-        ManagedBookmarks =
-          let
-            mkItems = mapAttrsToList (
-              name: { href, ... }: {
-                inherit name;
-                url = href;
-              }
-            );
-            mkChildren = folder: values: {
-              children = mkItems values;
-              name = folder;
-            };
-          in
-          mapAttrsToList mkChildren cfg.bookmarks;
-      }
-      // proxySettings;
+          # Pre-installed bookmarks
+          ManagedBookmarks =
+            let
+              mkItems = mapAttrsToList (
+                name: { href, ... }: {
+                  inherit name;
+                  url = href;
+                }
+              );
+              mkChildren = folder: values: {
+                children = mkItems values;
+                name = folder;
+              };
+            in
+            mapAttrsToList mkChildren cfg.bookmarks;
+        }
+        (lib.mkIf (!lib.elem "allow-newtab-overrides" cfg.lockFlags) {
+          # Limit New Tab page customization
+          NTPCardsVisible = false;
+          NTPCustomBackgroundEnabled = false;
+        })
+        proxySettings
+      ];
 
       extensions = if cfg.extensions == [ ] then null else cfg.extensions;
     };

@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 Ryan Lahfa <ryan.lahfa.ext@numerique.gouv.fr>
+#
+# SPDX-License-Identifier: MIT
+
+# Area labels (A/*) for auto-label-areas.yml; a PR may match several.
+
+"A/hardening":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "modules/anssi/**"
+          - "modules/auditd.nix"
+          - "modules/journal.nix"
+
+"A/authentication":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "modules/authorized-users.nix"
+          - "modules/known-hosts.nix"
+          - "modules/pam/**"
+          - "modules/security-keys.nix"
+          - "modules/spiffe.nix"
+          - "modules/ssh-tpm-agent.nix"
+          - "modules/superadmins/**"
+          - "modules/admins/**"
+
+"A/encryption":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "modules/filesystems/**"
+
+"A/secure-boot":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "modules/bootloader.nix"
+
+"A/networking":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "modules/networking.nix"
+          - "modules/networkmanager-events.nix"
+          - "modules/vpn/**"
+          - "modules/http-proxy/**"
+          - "modules/bastion/**"
+
+"A/modules":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "modules/boot/**"
+          - "modules/chromium/**"
+          - "modules/graphical-interface/**"
+          - "modules/i18n/**"
+          - "modules/o11y/**"
+          - "modules/package-manager.nix"
+          - "modules/power-saving.nix"
+          - "modules/tools/**"
+          - "modules/console.nix"
+          - "modules/shells.nix"
+          - "modules/pki.nix"
+          - "pkgs/plasma/**"
+
+"A/nixos":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "lib/**"
+          - "default.nix"
+          - "shell.nix"
+          - "npins/**"
+          - "pkgs/**"
+          - "modules/default.nix"
+
+"A/hardware":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "hardware/**"
+
+"A/docs":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/**"
+          - "*.md"
+          - "LICENSES/**"
+
+"A/testing":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tests/**"
+          - "workflows/**"
+          - ".github/workflows/securix-testsuite.yaml"
+
+"A/lifecycle":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "modules/updates/**"
+          - "modules/self.nix"
+          - "modules/distribution.nix"
+
+"A/infra":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - "config.yml"
+          - "statix.toml"
+          - ".pre-commit-config.yaml"
+          - "REUSE.toml"

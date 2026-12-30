@@ -35,3 +35,9 @@ SPDX-License-Identifier: MIT
   `system-infrastructure-sync` no longer fails on `cd` when only
   `infraRepositorySubdir` is set. The old name still works with a warning.
   Setting both to different values is now an evaluation error.
+- `system-infrastructure-sync` retries a commit whose rebuild failed instead
+  of reporting "Up-to-date" until the next commit. The last built commit is
+  recorded in `refs/securix/built`, by the service and by `upgrade boot` or
+  `upgrade switch`.
+- `system-infrastructure-sync` no longer stops at the first notification when
+  no user is logged in. It used to exit before pulling or rebuilding.

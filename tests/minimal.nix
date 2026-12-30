@@ -23,6 +23,10 @@ let
             };
           };
         };
+        users.users.user = {
+          isNormalUser = true;
+          password = "user";
+        };
       }
     ];
   };
@@ -32,6 +36,12 @@ pkgs.testers.nixosTest {
   nodes = {
     securix-unbranded-0 = {
       imports = terminal.modules;
+    };
+  };
+  interactive.nodes.securix-unbranded-0 = {
+    virtualisation = {
+      memorySize = 4096;
+      cores = 2;
     };
   };
   testScript = ''

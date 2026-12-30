@@ -65,12 +65,14 @@ pkgs.testers.nixosTest {
 
     firefox = json.loads(securix.succeed("cat /etc/firefox/policies/policies.json"))["policies"]
     assert firefox["Homepage"]["URL"] == "http://127.0.0.1:8082", firefox["Homepage"]
+    assert firefox.get("OverrideFirstRunPage") == ""
     assert {
         "Title": "Github",
         "URL": "https://github.com",
         "Folder": "Productivity",
     } in firefox["Bookmarks"], firefox["Bookmarks"]
     assert firefox["ExtensionSettings"]["*"]["installation_mode"] == "blocked"
+    assert firefox.get("RequestedLocales") == ""
     devices = firefox["SecurityDevices"]
     assert devices["Add"]["OpenSC PKCS#11 Module"].endswith(
         "/lib/opensc-pkcs11.so"
@@ -83,6 +85,7 @@ pkgs.testers.nixosTest {
     assert chromium["SitePerProcess"] is True
     assert chromium["PasswordManagerEnabled"] is False
     assert chromium["ExtensionInstallBlocklist"] == ["*"]
+    assert chromium["NTPCardsVisible"] is False, chromium["NTPCardsVisible"]
 
     chromium_default = json.loads(
         securix.succeed("cat /etc/chromium/policies/managed/default.json")

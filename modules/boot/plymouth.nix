@@ -30,8 +30,6 @@ in
   config = mkIf cfg.enable {
     boot = {
       consoleLogLevel = lib.mkDefault 3;
-      initrd.verbose = false;
-      initrd.systemd.enable = true;
       kernelParams = [
         "quiet"
         "splash"

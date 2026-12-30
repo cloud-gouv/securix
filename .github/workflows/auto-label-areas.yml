@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Ryan Lahfa <ryan.lahfa.ext@numerique.gouv.fr>
+#
+# SPDX-License-Identifier: MIT
+
+name: "Auto-label: areas"
+
+on:
+  # pull_request_target reads the labeler config from the base branch and can
+  # request write access. No checkout, no ${{ }} expressions, SHA-pinned action,
+  # same-repo PRs only.
+  pull_request_target: # zizmor: ignore[dangerous-triggers] - no checkout, no ${{ }} expressions, pinned action, same-repo PRs
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  label:
+    if: github.repository == 'cloud-gouv/securix' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7
+        with:
+          configuration-path: .github/labeler.yml
+          sync-labels: false
+          dot: false
