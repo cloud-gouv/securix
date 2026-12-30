@@ -1,2 +1,2 @@
 // force generate user config
-spawn-at-startup "dms" "setup" "headless" "--compositor" "niri" "--stock-binds" "--terminal" "ghostty" "--force"
+spawn-at-startup "dms" "setup" "headless" "--compositor" "niri" "--stock-binds" "--terminal" "ghostty" "--no-systemd" "--force"

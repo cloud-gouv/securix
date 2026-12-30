@@ -11,14 +11,18 @@ in
     securix.graphical-interface.enable = true;
     programs.niri.enable = true;
 
-    programs.dux-shell.enable = true;
+    programs.dux-shell = {
+      enable = true;
+      systemd.enable = false;
+    };
+
     programs.dux-search.enable = true;
     programs.dux-calendar.enable = true;
     programs.dux-files.enable = true;
 
     programs.noctalia = {
       enable = true;
-      #systemd.enable = true;
+      systemd.enable = false;
       recommendedServices.enable = true;
     };
 
