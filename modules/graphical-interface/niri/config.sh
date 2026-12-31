@@ -8,18 +8,16 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
-NOTIFICATION_ID=$(notify-send -p 'Initial niri & dux configuration' 'please wait...')
-
 # Generate user dms config
 dms run &
 
+NOTIFICATION_ID=$(notify-send -p 'Initial niri & dux configuration' 'please wait...')
+
 TMPCONFIG=$(mktemp)
 DMSCONFIG=~/.config/dms/settings.json
-while [ ! –e "$DMSCONFIG" ]; do
+while ! test -s "$DMSCONFIG"; do
   sleep 1
 done
-
-sleep 0.5
 
 jq '.lockPamExternallyManaged = true' "$DMSCONFIG" >"$TMPCONFIG"
 mv "$TMPCONFIG" "$DMSCONFIG"
