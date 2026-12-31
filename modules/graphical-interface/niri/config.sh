@@ -18,11 +18,10 @@ function handle_error() {
     "Something went wrong. '$ERROR_COMMAND' returned $ERROR_CODE"
 }
 
+dms run &
+
 NOTIFICATION_ID=$(notify-send -p 'Initial niri & dux configuration' 'please wait...')
 trap handle_error ERR
-
-# Generate user dms config
-dms run &
 
 dms setup headless --compositor niri --stock-binds --terminal ghostty --no-systemd --force
 
