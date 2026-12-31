@@ -17,7 +17,7 @@ handle_error() {
 }
 
 NOTIFICATION_ID=$(notify-send -p 'Initial niri & dux configuration' 'please wait...')
-trap trap_error ERR
+trap handle_error ERR
 
 # Generate user dms config
 dms run &
