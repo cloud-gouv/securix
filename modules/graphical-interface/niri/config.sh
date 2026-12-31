@@ -8,17 +8,22 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
+handle_error() {
+  local ERROR_CODE="$?"
+  local ERROR_LINE="$BASH_LINENO"
+  local ERROR_COMMAND="$BASH_COMMAND"
+
+  notify-send -p "$NOTIFICATION_ID" 'Initial niri & dux configuration' "Something went wrong. '$ERROR_COMMAND' returned $ERROR_CODE"
+}
+
+NOTIFICATION_ID=$(notify-send -p 'Initial niri & dux configuration' 'please wait...')
+trap trap_error ERR
+
 # Generate user dms config
 dms run &
 
-NOTIFICATION_ID=$(notify-send -p 'Initial niri & dux configuration' 'please wait...')
-
-while ! test -s "$DMSCONFIG"; do
-  sleep 0.25
-done
+dms setup headless --compositor niri --stock-binds --terminal ghostty --no-systemd --force
 
 dms ipc settings set lockPamExternallyManaged true
-
-dms setup headless --compositor niri --stock-binds --terminal ghostty --no-systemd --force
 
 notify-send -r $NOTIFICATION_ID 'Initial niri & dux configuration' 'Done (you may want to use noctalia : help yourself) !'
