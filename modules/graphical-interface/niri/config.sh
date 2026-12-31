@@ -14,17 +14,23 @@ function handle_error() {
   local ERROR_COMMAND="$BASH_COMMAND"
 
   notify-send -p "$NOTIFICATION_ID" \
-    "Initial niri & dux configuration" \
+    "$NOTIFICATION_TITLE" \
     "Something went wrong. '$ERROR_COMMAND' returned $ERROR_CODE"
 }
 
 dms run &
-
-NOTIFICATION_ID=$(notify-send -p 'Initial niri & dux configuration' 'please wait...')
+NOTIFICATION_TITLE="Initial niri & dux configuration"
+NOTIFICATION_ID=$(
+  notify-send -p \
+    "$NOTIFICATION_TITLE" \
+    'please wait...'
+)
 trap handle_error ERR
 
 dms setup headless --compositor niri --stock-binds --terminal ghostty --no-systemd --force
 
 dms ipc settings set lockPamExternallyManaged true
 
-notify-send -r $NOTIFICATION_ID 'Initial niri & dux configuration' 'Done (you may want to use noctalia : help yourself) !'
+notify-send -r "$NOTIFICATION_ID" \
+  "$NOTIFICATION_TITLE" \
+  '<b>Done !</b><br/> Niri is initialized with default dux config (see https://duxlabs.dev/docs).<br/> You may want to use noctalia : help yourself (see https://noctalia.dev/) !'
