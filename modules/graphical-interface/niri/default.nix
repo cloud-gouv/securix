@@ -35,5 +35,6 @@ in
     ];
 
     environment.etc."niri/config.kdl".source = ./config.kdl;
+    environment.etc."niri/config.sh".source = ./config.sh;
   };
 }
