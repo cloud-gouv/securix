@@ -1,7 +1,7 @@
 #!/bin/env sh
 # This script inicialize user niri configuration with default dux configuration
 #
-# - dux is launched by niri
+# - dux is launched by niri (not systemd)
 # - dms lockPamExternallyManaged = true (yubikey support in lockscreen)
 #
 set -o errexit
@@ -13,16 +13,12 @@ dms run &
 
 NOTIFICATION_ID=$(notify-send -p 'Initial niri & dux configuration' 'please wait...')
 
-TMPCONFIG=$(mktemp)
-DMSCONFIG=~/.config/dms/settings.json
 while ! test -s "$DMSCONFIG"; do
-  sleep 1
+  sleep 0.25
 done
 
-jq '.lockPamExternallyManaged = true' "$DMSCONFIG" >"$TMPCONFIG"
-mv "$TMPCONFIG" "$DMSCONFIG"
+dms ipc settings set lockPamExternallyManaged true
 
-# Default niri configuration for dux (as this command rewrite ~/.config/niri/config.kdl it need to be the last)
 dms setup headless --compositor niri --stock-binds --terminal ghostty --no-systemd --force
 
-notify-send -r $NOTIFICATION_ID 'Initial niri & dux configuration' 'Done !'
+notify-send -r $NOTIFICATION_ID 'Initial niri & dux configuration' 'Done (you may want to use noctalia : help yourself) !'
