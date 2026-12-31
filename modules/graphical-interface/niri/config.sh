@@ -33,4 +33,4 @@ dms ipc settings set lockPamExternallyManaged true
 
 notify-send -r "$NOTIFICATION_ID" \
   "$NOTIFICATION_TITLE" \
-  '<b>Done !</b><br/> Niri is initialized with default dux config (see https://duxlabs.dev/docs).<br/> You may want to use noctalia : help yourself (see https://noctalia.dev/) !'
+  'Done !<br><br>Niri is initialized with default dux config (see https://duxlabs.dev/docs).<br><br>You may want to use noctalia : help yourself (see https://noctalia.dev/) !'
