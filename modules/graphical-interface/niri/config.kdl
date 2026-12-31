@@ -1,4 +1,2 @@
 // force generate user config
-spawn-at-startup "dms" "run"
-spawn-sh-at-startup "sleep 10 && notify-send 'Configuration initiale de dux' && TMPCONFIG=$(mktemp) DMSCONFIG=~/.config/dms/settings.json && jq '.lockPamExternallyManaged = true' \"$DMSCONFIG\" > \"$TMPCONFIG\" && mv \"$TMPCONFIG\" \"$DMSCONFIG\""
-spawn-sh-at-startup "sleep 11 && notify-send 'Configuration initiale de niri' && dms setup headless --compositor niri --stock-binds --terminal ghostty --no-systemd --force"
+spawn-sh-at-startup "bash /etc/niri/config.sh"
