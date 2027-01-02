@@ -196,7 +196,7 @@ in
           result="''${results[$rule]}"
           if [[ "$result" =~ .*TODO.* ]]; then
             printf "\033[33m%-40s : %s\033[0m\n" "$rule" "$result"
-          elif [[ "$result" =~ (fail|WARNING|DIVERGENCE|UNSET|error|not\ completed|incomplete) ]]; then
+          elif [[ "$result" =~ (^|[^[:alnum:]_])(fail|WARNING|DIVERGENCE|UNSET|error|not\ completed|incomplete)([^[:alnum:]_]|$) ]]; then
             printf "\033[31m%-40s : %s\033[0m\n" "$rule" "$result"
           else
             printf "\033[32m%-40s : %s\033[0m\n" "$rule" "$result"
